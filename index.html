@@ -1,0 +1,453 @@
+ <!doctype html>
+
+<html lang="az">
+
+<head>
+
+  <meta charset="utf-8" />
+
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <title>Ad Günün Mubarek!</title>
+
+  <style>
+
+    :root{
+
+      --bg:#0f172a;
+
+      --card:#0b1220cc;
+
+      --accent:#ff6b81;
+
+      --text:#fff;
+
+    }
+
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+
+    body{
+
+      background: radial-gradient(ellipse at 10% 10%, #1b1f3a 0%, var(--bg) 45%), linear-gradient(180deg,#081021 0%, #041024 100%);
+
+      overflow:hidden;color:var(--text);
+
+      display:flex;align-items:center;justify-content:center;padding:30px;
+
+    }
+
+
+    /* Card */
+
+    .card{opacity:0;pointer-events:none;
+
+      position:relative;z-index:3;max-width:900px;width:100%;padding:36px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));box-shadow:0 10px 40px rgba(2,6,23,0.6);backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,0.04);
+
+      text-align:center;
+
+    }
+
+    h1{font-size:42px;margin:0 0 8px;letter-spacing:0.4px}
+
+    p.lead{margin:0 0 18px;font-size:18px;opacity:0.95}
+
+    .btn{display:block;width:100%;max-width:260px;margin:12px auto;padding:12px 18px;border-radius:999px;background:linear-gradient(90deg,var(--accent),#ff9fb1);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 6px 20px rgba(255,107,129,0.12);text-align:center;}
+
+
+    /* Greeting modal that fades away */
+
+    .greeting{
+
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(0deg, rgba(2,6,23,0.78), rgba(2,6,23,0.6));z-index:10;backdrop-filter: blur(4px);
+
+      animation:fadeIn 300ms ease forwards;
+
+    }
+
+    .gbox{background:var(--card);padding:28px;border-radius:14px;text-align:center;max-width:720px;width:88%;}
+
+    .gbox h2{margin:0 0 6px;font-size:34px;color:var(--accent)}
+
+    .gbox p{margin:0 0 14px}
+
+
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+    @keyframes pulse{
+
+      0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}
+
+    }
+
+
+    /* Flowers container (behind card) */
+
+    .flowers{position:fixed;left:0;right:0;bottom:0;top:0;pointer-events:none;overflow:hidden;z-index:1}
+
+    .flower{
+
+      position:absolute;width:56px;height:56px;will-change:transform,opacity;opacity:0;transform-origin:center bottom;
+
+      filter:drop-shadow(0 8px 12px rgba(0,0,0,0.45));
+
+    }
+
+
+    /* Each flower uses the same animation but randomized via inline style */
+
+    @keyframes floatUp{
+
+      0%{transform:translateY(40vh) scale(.9) rotate(-10deg);opacity:0}
+
+      8%{opacity:1}
+
+      50%{transform:translateY(10vh) translateX(12px) scale(1) rotate(6deg)}
+
+      100%{transform:translateY(-30vh) translateX(-40px) scale(.8) rotate(3deg);opacity:0}
+
+    }
+
+
+    /* small decorative confetti */
+
+    .confetti{position:fixed;inset:0;z-index:2;pointer-events:none}
+
+    .confetti i{position:absolute;width:8px;height:14px;opacity:0;will-change:transform,opacity}
+
+
+    /* Responsiveness */
+
+    @media (max-width:600px){h1{font-size:28px}.gbox h2{font-size:26px}}
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="card">
+
+    <h1 id="questionTitle">Sual 1:</h1>
+
+    <p class="lead" id="questionText">Məni çox istəyirsən?</p>
+
+
+    <a class="btn" id="answerYes">Həddindən artıq çox istəyirəm</a>
+
+    <a class="btn" id="answerNo">Yox, səndən zəhləm gedir</a>
+
+  </div>
+
+
+  <div class="flowers" id="flowers"></div>
+
+  <div class="confetti" id="confetti"></div>
+
+
+  <div class="greeting" id="greeting">
+
+    <div class="gbox">
+
+      <h2>Başlamazdan əvvəl onu deyim ki, mən sözümün üstündə duran biriyəm :)</h2>
+
+      <p>Hazırsansa, başlayaq!</p>
+
+      <a class="btn" id="openBtn">Başla</a>
+
+    </div>
+
+  </div>
+
+
+  <!-- Yanlış cavab popup -->
+
+  <div id="wrongPopup" 
+
+       style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); 
+
+              z-index:20; backdrop-filter:blur(4px); 
+
+              align-items:center; justify-content:center;">
+
+    <div style="background:#0b1220cc; padding:26px 34px; border-radius:14px; 
+
+                font-size:26px; color:#ff6b81; text-align:center; 
+
+                box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+
+      Yanlış cavab!
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    // Suallar və cavablar massivdə
+
+    const questions = [
+
+      {
+
+        title: "Sual 1:",
+
+        text: "Məni çox istəyirsən?",
+
+        yesText: "Həddindən artıq çox istəyirəm",
+
+        noText: "Yox, səndən zəhləm gedir"
+
+      },
+
+      {
+
+        title: "Sual 2:",
+
+        text: "Yanında mən olmayanda məndən ötrü darıxırsan?",
+
+        yesText: "Həye gecə-gündüz səni düşünürəm",
+
+        noText: "Vecimədə olmursan"
+
+      },
+
+      {
+
+        title: "Sual 3:",
+
+        text: "Birdə məni əsəbləşdirməyəcəyinə söz verirsən?",
+
+        yesText: "BƏLİ BƏLİ BƏLİİ",
+
+        noText: "İndidən deyim bu səhv cavabdı"
+
+      }
+
+
+    ];
+
+
+    let currentQuestionIndex = 0;
+
+
+    const questionTitle = document.getElementById('questionTitle');
+
+    const questionText = document.getElementById('questionText');
+
+    const answerYes = document.getElementById('answerYes');
+
+    const answerNo = document.getElementById('answerNo');
+
+    const wrongPopup = document.getElementById('wrongPopup');
+
+
+
+
+    answerYes.addEventListener('click', () => {
+
+  currentQuestionIndex++;
+
+  // 3-cü sualı düzgün cavablandıra bilərsə → yönləndir
+  if (currentQuestionIndex === questions.length) {
+    window.location.href = "ikinci.html";
+    return;
+  }
+
+  const q = questions[currentQuestionIndex];
+  questionTitle.textContent = q.title;
+  questionText.textContent = q.text;
+  answerYes.textContent = q.yesText;
+  answerNo.textContent = q.noText;
+
+});
+
+
+
+    
+
+    answerNo.addEventListener('click', () => {
+
+      wrongPopup.style.display = 'flex';
+
+      setTimeout(() => {
+
+        wrongPopup.style.display = 'none';
+
+      }, 2000);
+
+    });
+
+
+    // Greet modal açma və digər kodlar (sənin əvvəldən verdiyin) 
+
+    const greeting = document.getElementById('greeting');
+
+    const openBtn = document.getElementById('openBtn');
+
+    const flowersEl = document.getElementById('flowers');
+
+    const confettiEl = document.getElementById('confetti');
+
+
+    // Flower spawn funksiyası və konfetti burst funksiyası - dəyişmədi, sənin əvvəlki koddan istifadə etdim
+
+    function spawnFlower(xPercent){
+
+      const f = document.createElement('div');
+
+      f.className='flower';
+
+      const size = Math.floor(Math.random()*36)+36; // 36-72px
+
+      f.style.width = size+'px';
+
+      f.style.height = size+'px';
+
+      const left = (xPercent!==undefined) ? xPercent : Math.random()*100;
+
+      f.style.left = left+'%';
+
+      f.style.bottom = (Math.random()*10 - 4)+'vh';
+
+      f.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(`
+
+        <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
+
+          <defs>
+
+            <radialGradient id='g' cx='30%' cy='20%'>
+
+              <stop offset='0' stop-color='#fff'/>
+
+              <stop offset='1' stop-color='#ff6b81'/>
+
+            </radialGradient>
+
+          </defs>
+
+          <g transform='translate(0,0)'>
+
+            <ellipse cx='32' cy='36' rx='10' ry='6' fill='#2b7a3a' opacity='0.95'/>
+
+            <path d='M32 40 C30 34 26 30 22 28 C24 24 30 22 34 24 C38 26 40 30 40 34 C38 36 36 38 32 40 Z' fill='url(#g)' />
+
+            <path d='M36 24 C40 22 44 24 46 28 C42 30 38 32 36 34 C38 30 36 26 36 24 Z' fill='#ff506e' opacity='0.95'/>
+
+          </g>
+
+        </svg>
+
+      `)})`;
+
+      f.style.backgroundSize = 'contain';
+
+      f.style.backgroundRepeat = 'no-repeat';
+
+      f.style.opacity = 0;
+
+
+      const dur = (Math.random()*6)+8; // 8-14s
+
+      const delay = Math.random()*1.4;
+
+      f.style.animation = `floatUp ${dur}s ease-in-out ${delay}s forwards`;
+
+      flowersEl.appendChild(f);
+
+
+      setTimeout(()=>{f.remove()}, (dur+delay)*1000 + 800);
+
+    }
+
+
+    function burstConfetti(){
+
+      for(let i=0;i<30;i++){
+
+        const c = document.createElement('i');
+
+        const left = Math.random()*100;
+
+        c.style.left = left+'%';
+
+        c.style.top = (20+Math.random()*30)+'%';
+
+        const w = 6 + Math.random()*10;
+
+        c.style.width = w+'px';
+
+        c.style.height = (w+4)+'px';
+
+        c.style.background = ['#ffd166','#ef476f','#06d6a0','#118ab2'][Math.floor(Math.random()*4)];
+
+        const rot = Math.random()*360;
+
+        c.style.transform = `rotate(${rot}deg) translateY(0)`;
+
+        c.style.opacity = 1;
+
+        c.style.borderRadius = '2px';
+
+        c.style.animation = `confettiMove ${1.6 + Math.random()*1.2}s ease forwards`;
+
+        confettiEl.appendChild(c);
+
+        setTimeout(()=>c.remove(),3000);
+
+      }
+
+    }
+
+
+    // Greet modal açma
+
+    function openGreeting(){
+
+      document.querySelector('.card').style.opacity='1';
+
+      document.querySelector('.card').style.pointerEvents='auto';
+
+      greeting.style.display='none';
+
+      for(let i=0;i<12;i++){
+
+        setTimeout(()=>spawnFlower(i*8 + Math.random()*6), i*250);
+
+      }
+
+      const extra = setInterval(()=>spawnFlower(),900);
+
+      setTimeout(()=>clearInterval(extra),12000);
+
+      burstConfetti();
+
+      document.querySelector('.card').style.animation = 'pulse 1.8s ease';
+
+    }
+
+
+    openBtn.addEventListener('click', openGreeting);
+
+
+    greeting.addEventListener('click', (e)=>{
+
+      if(e.target === greeting) openGreeting();
+
+    });
+
+
+    let idleInterval = setInterval(()=>{
+
+      spawnFlower(Math.random()*100);
+
+    }, 2200);
+
+
+    openBtn.addEventListener('click', ()=>clearInterval(idleInterval));
+
+  </script>
+
+</body>
+
+</html> 
