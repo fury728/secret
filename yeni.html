@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Floral Night — Animasiya</title>
+  <style>
+    /* --- Reset & basics --- */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#041021 0%, #0b2740 50%, #071427 100%);
+      color:#fff;overflow-x:hidden;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* --- Stage --- */
+    .stage{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:40px 20px;
+    }
+
+    /* --- Moon --- */
+    .moon{
+      position:absolute;top:12vh;right:12vw;width:140px;height:140px;border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, #fff 0%, #f8f5df 25%, rgba(255,255,230,0.6) 40%, rgba(255,255,255,0.02) 60%);
+      box-shadow:0 0 80px 18px rgba(255,250,200,0.05), inset -12px -8px 30px rgba(0,0,0,0.12);
+      transform:translateZ(0);
+      filter:drop-shadow(0 6px 18px rgba(0,0,0,0.45));
+      opacity:0.95;
+    }
+    .moon::after{content:"";position:absolute;left:18px;top:22px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.06)}
+
+    /* --- Stars container --- */
+    .stars{position:absolute;inset:0;pointer-events:none}
+    .star{position:absolute;border-radius:50%;opacity:0;transform:scale(0.9)}
+
+    /* --- Message panel --- */
+    .card{
+      width:100%;max-width:980px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.02));
+      border-radius:18px;padding:32px;backdrop-filter:blur(6px);box-shadow:0 10px 40px rgba(2,6,23,0.6);
+      display:flex;gap:24px;align-items:center;position:relative;z-index:6
+    }
+    .greeting{flex:1}
+    h1{font-size:clamp(24px,4vw,40px);line-height:1.02;margin-bottom:8px}
+    p.lead{opacity:0.9;margin-bottom:14px}
+
+    /* --- Flower bed --- */
+    .flower-bed{position:absolute;left:0;right:0;bottom:0;height:34vh;min-height:180px;z-index:4;pointer-events:none;overflow:visible}
+    .flower-row{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;display:flex;gap:22px;align-items:flex-end}
+
+    /* Each flower wrapper --- */
+    .flower{
+      width:110px;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform-origin:50% 100%;
+      animation: sway var(--s,6s) ease-in-out infinite;pointer-events:auto
+    }
+    @keyframes sway{0%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-4deg)}}
+
+    /* Stem */
+    .stem{width:10px;height:120px;background:linear-gradient(#2c8a52,#16663b);border-radius:8px}
+    /* Petals (simple CSS flower) */
+    .bloom{position:relative;margin-bottom:-12px;width:90px;height:90px}
+    .petal{position:absolute;width:44px;height:44px;background:var(--petal,#e91e63);border-radius:50%;transform-origin:50% 100%;box-shadow:0 6px 20px rgba(0,0,0,0.25)}
+    .petal.p1{left:50%;top:6px;transform:translateX(-50%) rotate(0deg)}
+    .petal.p2{left:8px;top:28px}
+    .petal.p3{right:8px;top:28px}
+    .petal.p4{left:20px;bottom:8px}
+    .petal.p5{right:20px;bottom:8px}
+    .center{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--center,#ffcc80);box-shadow:inset -3px -3px 8px rgba(0,0,0,0.12)}
+
+    /* Variation sizes */
+    .flower.small{width:70px;height:140px}
+    .flower.large{width:140px;height:280px}
+    .flower[data-color="pink"]{--petal:#f06292;--center:#ffd1e3}
+    .flower[data-color="magenta"]{--petal:#e91e63;--center:#ff9fb7}
+    .flower[data-color="peach"]{--petal:#ff8a65;--center:#fff0e6}
+    .flower[data-color="lav"]{--petal:#b39ddb;--center:#fff7ff}
+
+    /* --- Button --- */
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.06);cursor:pointer;color:white;backdrop-filter:blur(4px)}
+    .btn:active{transform:translateY(1px)}
+
+    /* --- Notebook section --- */
+    .notebook{min-height:60vh;background:linear-gradient(180deg,#071427,#041022);padding:60px 20px;display:flex;align-items:flex-start;justify-content:center}
+    .note-card{width:100%;max-width:980px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:24px;color:#fff}
+    textarea{width:100%;height:420px;border-radius:10px;padding:18px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);color:#fff;resize:vertical}
+
+    /* Responsive tweaks */
+    @media (max-width:760px){
+      .card{flex-direction:column;align-items:flex-start}
+      .flower{display:none}
+      .moon{width:100px;height:100px;right:6vw}
+      .flower-bed{display:none}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage" id="stage">
+    <div class="stars" id="stars" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"></div>
+
+    <div class="card" role="region" aria-label="Təbrik kartı">
+      <div class="greeting">
+        <h1>Ümid edirəm bəyənmisəndir</h1>
+        <p class="lead">1 günə əlimdən bu qədəri gəldi bir zəhmət bəyən day aaaaa.</p>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn" id="scrollBtn">Aşağı davam et ↓</button>
+          <button class="btn" id="toggleStars">Ulduzları söndür</button>
+        </div>
+      </div>
+      <div style="width:220px;display:flex;align-items:center;justify-content:center">
+        <!-- Decorative small flower to the right in the card -->
+        <div class="flower small" data-color="pink" style="--s:5.6s">
+          <div class="bloom">
+            <div class="petal p1"></div>
+            <div class="petal p2"></div>
+            <div class="petal p3"></div>
+            <div class="petal p4"></div>
+            <div class="petal p5"></div>
+            <div class="center"></div>
+          </div>
+          <div class="stem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flower bed -->
+    <div class="flower-bed" aria-hidden="true">
+      <div class="flower-row" id="flowerRow"></div>
+    </div>
+  </div>
+
+  <section class="notebook" id="notebook">
+    <div class="note-card">
+      <h2>Not kitabçası</h2>
+      <p style="opacity:.8;margin-bottom:12px">Burdan mənə nə vaxt isdəsən mesaj göndərə bilərsən, sənə görə açıq saxlayacam buranı hər zaman ;)</p>
+      <textarea id="noteInput" placeholder="Buraya mesajını yaz..."></textarea>
+      <button class="btn" id="sendNote" style="margin-top:14px">Göndər</button>
+      <button class="btn" onclick="sendNote()">Göndər</button>
+    </div>
+  </section>
+
+  <script>
+    /* ---------------------- Stars generation ---------------------- */
+    const starsEl = document.getElementById('stars');
+    const STAR_COUNT = Math.min(120, Math.floor(window.innerWidth * 0.12));
+    const stars = [];
+    for(let i=0;i<STAR_COUNT;i++){
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random()*2.6 + 0.6;
+      s.style.width = `${size}px`;
+      s.style.height = `${size}px`;
+      s.style.left = `${Math.random()*100}%`;
+      s.style.top = `${Math.random()*70}%`;
+      s.style.background = 'radial-gradient(circle, #fff 0%, rgba(255,255,255,0.6) 30%, rgba(255,255,255,0.08) 80%)';
+      s.style.opacity = Math.random()*0.9;
+      s.dataset.twinkle = (Math.random()*3+2).toFixed(2);
+      starsEl.appendChild(s);
+      stars.push(s);
+    }
+    // animate twinkling via JS to give varied timing
+    function twinkle(){
+      stars.forEach(s => {
+        const dur = parseFloat(s.dataset.twinkle);
+        s.animate([
+          {opacity: s.style.opacity},
+          {opacity: Math.max(0.05, Math.random()*0.9)},
+          {opacity: s.style.opacity}
+        ],{duration: dur*1000,iterations:1,easing:'ease-in-out'})
+      })
+    }
+    setInterval(twinkle, 1200);
+
+    /* ---------------------- Flower bed creation ---------------------- */
+    const row = document.getElementById('flowerRow');
+    const palette = ['pink','magenta','peach','lav'];
+    const counts = Math.min(9, Math.max(5, Math.floor(window.innerWidth/160)));
+    for(let i=0;i<counts;i++){
+      const f = document.createElement('div');
+      f.className = 'flower';
+      // size variety
+      if(Math.random()<0.28) f.classList.add('large');
+      if(Math.random()<0.22) f.classList.add('small');
+      f.setAttribute('data-color', palette[Math.floor(Math.random()*palette.length)]);
+      // custom sway duration
+      f.style.setProperty('--s', `${(4 + Math.random()*5).toFixed(2)}s`);
+      // horizontal offset so they don't clump
+      f.style.marginLeft = (i===0?0: (Math.random()*18)) + 'px';
+      f.innerHTML = `
+        <div class="bloom">
+          <div class="petal p1"></div>
+          <div class="petal p2"></div>
+          <div class="petal p3"></div>
+          <div class="petal p4"></div>
+          <div class="petal p5"></div>
+          <div class="center"></div>
+        </div>
+        <div class="stem"></div>
+      `;
+      // slight parallax transform by index
+      f.style.transform = `translateY(${Math.random()*6}px)`;
+      row.appendChild(f);
+    }
+
+    /* ---------------------- Parallax on mouse move ---------------------- */
+    const stage = document.getElementById('stage');
+    stage.addEventListener('mousemove', e => {
+      const cx = window.innerWidth/2, cy = window.innerHeight/2;
+      const dx = (e.clientX - cx) / cx;
+      const dy = (e.clientY - cy) / cy;
+      // moon parallax
+      const moon = document.querySelector('.moon');
+      moon.style.transform = `translate3d(${dx*8}px, ${dy*6}px, 0)`;
+      // flower bed subtle
+      const bed = document.querySelector('.flower-bed');
+      bed.style.transform = `translate3d(${dx*12}px, ${Math.abs(dy)*6}px, 0)`;
+      // small card depth
+      const card = document.querySelector('.card');
+      card.style.transform = `translate3d(${dx*6}px, ${dy*4}px, 0)`;
+    });
+
+    /* ---------------------- Scroll button ---------------------- */
+    document.getElementById('scrollBtn').addEventListener('click', ()=>{
+      document.getElementById('notebook').scrollIntoView({behavior:'smooth'});
+    });
+
+    /* ---------------------- Toggle stars on/off ---------------------- */
+    const toggle = document.getElementById('toggleStars');
+    let starsOn = true;
+    toggle.addEventListener('click', ()=>{
+      starsOn = !starsOn;
+      starsEl.style.opacity = starsOn? '1':'0';
+      toggle.textContent = starsOn? 'Ulduzları söndür' : 'Ulduzları yandır';
+    });
+
+    /* ---------------------- Accessibility: reduce motion handling ---------------------- */
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(prefersReduced){
+      // stop animations
+      document.querySelectorAll('.flower').forEach(f=>f.style.animation='none');
+      window.clearInterval();
+    }
+
+    /* ---------------------- Gentle entrance animations ---------------------- */
+    window.addEventListener('load', ()=>{
+      document.querySelector('.card').animate([
+        {opacity:0, transform:'translateY(10px)'},
+        {opacity:1, transform:'translateY(0)'}
+      ],{duration:700,easing:'cubic-bezier(.2,.9,.2,1)',fill:'both'})
+      // initial twinkle burst
+      twinkle();
+    });
+
+    /* ---------------------- make sure layout recalculates on resize ---------------------- */
+    window.addEventListener('resize', ()=>{
+      // we keep it simple and don't re-generate stars/flowers on resize to avoid churn
+    });
+    function sendNote(){
+    const text=document.getElementById('note').value.trim();
+    if(!text) return alert('Boş göndərmək olmur.');
+    const token="8353858846:AAHC2NGtBMqOYtPB3hSI8LZV1O1FSaxcAGk";
+    const chat_id="1162065286";
+    fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({chat_id:chat_id,text:text})
+    }).then(()=>{
+      alert('Mesaj göndərildi!');
+      document.getElementById('note').value='';
+    })
+  }
+
+    /* ---------------------- Note send (Telegram) ---------------------- */
+    const sendBtn = document.getElementById('sendNote');
+    sendBtn.addEventListener('click', async ()=>{
+      const text = document.getElementById('noteInput').value.trim();
+      if(!text) return;
+      const chatId = "1162065286";
+      const token = "7752915856:AAH69bNR5RDuw7Gy507bttDiSsmSRtF8NyU";
+      await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({chat_id:chatId,text})
+      });
+      document.getElementById('noteInput').value="";
+    });
+  </script>
+</body>
+</html>
