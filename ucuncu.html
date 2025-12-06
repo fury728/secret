@@ -138,6 +138,22 @@
 </style>
 </head>
 <body>
+<button id="goOtherPage" style="
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  background: #ff4f98;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255,79,152,0.6);
+  transition: background-color 0.3s ease;
+  z-index: 1000;
+">Son</button>
 
 <div id="breakText">Sındır!</div>
 
@@ -205,6 +221,9 @@
       document.body.style.animationDuration = '2s';
     }
   });
+document.getElementById('goOtherPage').addEventListener('click', () => {
+  window.location.href = 'yeni.html'; // Buraya öz linkini yaz
+});
 
   function showNumbersSequentially(texts, elements, interval) {
     let index = 0;
